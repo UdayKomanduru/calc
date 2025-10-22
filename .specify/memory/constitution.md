@@ -1,50 +1,87 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Calculator Web App Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Static-First
+The product is a static web application: HTML, CSS, and JS assets built once and deployed to a CDN or static host. No application-specific server runtime is required to compute results. All computation runs locally in the browser (or in an optional controlled library used on trusted backends).
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Library-First
+The calculation engine is a framework-agnostic, well-typed library (TypeScript) that can be used by the static UI or published as an npm package. UI code is a thin client that delegates parsing and evaluation to the library.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Deterministic & Correct Arithmetic
+Use decimal / arbitrary-precision arithmetic (e.g., decimal.js, big.js) to avoid floating-point surprises. Support:
+- +, −, ×, ÷ with standard precedence and parentheses
+- unary +/−, decimals, percent, exponent notation
+- clear error reporting for syntax errors, divide-by-zero, overflow
+Precision target: stable results to at least 12 significant digits; configurable rounding/formatting utilities.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Test-First (NON-NEGOTIABLE)
+TDD for the library. Minimum automated tests:
+- Unit tests for parser and evaluator (edge cases, precedence, associativity)
+- Integration tests for library+UI flows
+- E2E tests for critical user journeys (keyboard entry, clicks, copy/paste)
+Minimum coverage: library >= 90% (recommended); UI coverage as practical.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Security, Accessibility & Observability
+- No eval or code execution of user input. Only accept expression strings or tokenized input.
+- Strict Content Security Policy (CSP) compatible build (no inline scripts/styles).
+- Sanitize all user-visible text; avoid XSS vectors.
+- WCAG AA accessibility: keyboard-first, proper ARIA roles, focus management, contrast.
+- Structured, non-PII logging for local diagnostics (debug level). No telemetry without consent.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Additional Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Technology minimums:
+  - Library: TypeScript, exported types, unit tests with Jest or equivalent.
+  - UI: Static site built with a modern bundler (Vite/ESBuild) producing plain static assets. Framework-agnostic examples (React, Preact, or vanilla) permitted.
+  - E2E: Playwright or Cypress.
+  - CI: GitHub Actions (lint, test, build, publish).
+- Build & delivery:
+  - Produce an index.html entry and hashed static assets ready for CDN.
+  - Bundle size budget: initial JS <= 200 KB gzipped (prefer smaller).
+  - Assets must be tree-shakable and CSP-friendly (no runtime eval).
+  - Optional: service worker for offline/read-cached UI only; calculator logic must still be deterministic offline.
+- Persistence & privacy:
+  - Local storage/session storage for history and preferences only; opt-out available; no server-side storage by default.
+- Performance:
+  - Typical expression evaluation must complete <50 ms on modern consumer hardware.
+  - First meaningful paint target: <= 1s on 3G simulated (progressive enhancement acceptable).
+- Browsers:
+  - Support evergreen browsers (latest 2 releases) and graceful degradation otherwise.
+- Dependencies:
+  - Prefer small, well-maintained libraries; avoid transitive native modules in the browser bundle.
+- Licensing:
+  - Code released under a permissive license (e.g., MIT) or otherwise compatible with project goals.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow, Review Process, Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Branching & PRs:
+  - Feature branch per change. PR required for all merges to main.
+  - PR must include tests for new behavior and a short description of user-visible changes.
+- Reviews:
+  - At least one approving maintainer review for non-trivial changes.
+  - Accessibility review required for UI/UX changes affecting interaction.
+- CI gates:
+  - CI must run lint, typecheck, unit tests, and build.
+  - Coverage gate for core library: >= 90%. Failures block merge.
+  - E2E run on main or release branches.
+- Releases:
+  - Semantic Versioning (MAJOR.MINOR.PATCH).
+  - Use automated release tooling (semantic-release or equivalent) for published packages and release notes.
+  - Breaking changes require a major bump and migration notes.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Constitution supersedes informal conventions. Changes require:
+  - Open issue describing the change + PR implementing the change.
+  - Approval by at least two maintainers or owners.
+  - Migration plan for breaking changes if consumers exist.
+- Deprecation policy:
+  - Deprecations must be documented, announced, and supported for at least one major release cycle.
+- Incident response:
+  - Critical security or correctness bugs must be triaged immediately, with a hotfix branch and expedited release.
+  - Post-mortem required for major incidents.
+- Documentation:
+  - Publicly available README, API docs for the library, and a short developer guide for building and deploying the static site.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-10-21 | **Last Amended**: 2025-10-21
